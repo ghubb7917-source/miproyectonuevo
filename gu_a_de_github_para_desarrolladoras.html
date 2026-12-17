@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub para Desarrolladoras | Guía Interactiva</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Configuración personalizada de Tailwind para tonos morado claro / lavanda -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        lavender: {
+                            50: '#FAF7FF',
+                            100: '#F3EBFF',
+                            200: '#E5D4FF',
+                            300: '#D1B3FF',
+                            400: '#B685FF',
+                            500: '#9B5DE5',
+                            600: '#7F3FD1',
+                            700: '#652CB0',
+                            800: '#51238C',
+                            900: '#3D1A6B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-lavender-50 text-slate-800 font-sans antialiased overflow-x-hidden selection:bg-lavender-200 selection:text-lavender-900">
+
+    <!-- Notificación flotante (Toast) para copiado de comandos -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-lavender-800 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-lavender-400/30">
+            <svg class="w-5 h-5 text-lavender-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            <span id="toast-message" class="text-sm font-medium">¡Comando copiado al portapapeles!</span>
+        </div>
+    </div>
+
+    <!-- Barra de navegación -->
+    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-lavender-200/70">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-2.5 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-lavender-400 to-lavender-600 flex items-center justify-center text-white shadow-md shadow-lavender-300/50 group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lavender-900 text-lg tracking-tight block leading-none">GitHub<span class="text-lavender-500">Her</span></span>
+                        <span class="text-[11px] font-medium text-lavender-600/80">Guía para Desarrolladoras</span>
+                    </div>
+                </a>
+
+                <!-- Enlaces de escritorio -->
+                <nav class="hidden md:flex items-center gap-1">
+                    <a href="#git-vs-github" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-lavender-700 hover:bg-lavender-100/70 transition-colors">Git vs GitHub</a>
+                    <a href="#conceptos" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-lavender-700 hover:bg-lavender-100/70 transition-colors">Funciones Básicas</a>
+                    <a href="#flujo" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-lavender-700 hover:bg-lavender-100/70 transition-colors">Flujo Interactivo</a>
+                    <a href="#comandos" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-lavender-700 hover:bg-lavender-100/70 transition-colors">Comandos</a>
+                    <a href="#quiz" class="ml-2 px-4 py-2 rounded-xl text-sm font-semibold bg-lavender-500 text-white hover:bg-lavender-600 shadow-sm shadow-lavender-300 transition-all">Practicar</a>
+                </nav>
+
+                <!-- Botón menú móvil -->
+                <button id="mobile-menu-btn" class="md:hidden p-2.5 rounded-xl text-lavender-800 hover:bg-lavender-100 focus:outline-none" aria-label="Abrir menú">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menú desplegable móvil -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-lavender-200 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <a href="#git-vs-github" class="mobile-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-lavender-100 hover:text-lavender-800">Git vs GitHub</a>
+            <a href="#conceptos" class="mobile-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-lavender-100 hover:text-lavender-800">Funciones Básicas</a>
+            <a href="#flujo" class="mobile-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-lavender-100 hover:text-lavender-800">Flujo Interactivo</a>
+            <a href="#comandos" class="mobile-link block px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-lavender-100 hover:text-lavender-800">Comandos Esenciales</a>
+            <a href="#quiz" class="mobile-link block px-4 py-3 rounded-xl text-sm font-semibold text-white bg-lavender-500 text-center mt-2">Quiz de Práctica</a>
+        </div>
+    </header>
+
+    <!-- Sección Hero -->
+    <section class="relative pt-14 pb-20 lg:pt-20 lg:pb-28 overflow-hidden">
+        <!-- Decoración de fondo suave -->
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-6xl h-full pointer-events-none -z-10">
+            <div class="absolute top-10 left-10 w-72 h-72 bg-lavender-200/60 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-10 right-10 w-80 h-80 bg-fuchsia-200/50 rounded-full blur-3xl"></div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Texto principal -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-lavender-100 border border-lavender-200 text-lavender-700 text-xs sm:text-sm font-semibold mb-6">
+                        <span class="w-2 h-2 rounded-full bg-lavender-500 animate-pulse"></span>
+                        Espacio pensado para mujeres en tecnología
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-lavender-900 tracking-tight leading-tight mb-6">
+                        Domina <span class="text-transparent bg-clip-text bg-gradient-to-r from-lavender-500 to-fuchsia-500">GitHub</span> y haz brillar tu código
+                    </h1>
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed mb-8 max-w-2xl mx-auto lg:mx-0">
+                        Aprende de forma clara, visual y sin intimidaciones las funciones esenciales de GitHub. Desde tu primer repositorio hasta colaborar con equipos alrededor del mundo mediante Pull Requests.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <a href="#conceptos" class="px-7 py-3.5 rounded-2xl bg-lavender-500 hover:bg-lavender-600 text-white font-semibold shadow-lg shadow-lavender-300/60 transition-all hover:-translate-y-0.5 text-center">
+                            Explorar Funciones
+                        </a>
+                        <a href="#flujo" class="px-7 py-3.5 rounded-2xl bg-white hover:bg-lavender-100/70 text-lavender-800 font-semibold border border-lavender-200 shadow-sm transition-all text-center">
+                            Probar Simulador Visual
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Tarjeta ilustrativa de perfil/repositorio -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-3xl p-6 shadow-xl shadow-lavender-200/60 border border-lavender-100 relative">
+                        <!-- Barra superior de ventana -->
+                        <div class="flex items-center justify-between pb-4 mb-4 border-b border-lavender-100">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-300"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-300"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-300"></span>
+                            </div>
+                            <span class="text-xs font-mono text-lavender-600 bg-lavender-50 px-3 py-1 rounded-full border border-lavender-200/70">dev-sofia / mi-app-web</span>
+                        </div>
+
+                        <!-- Estado del PR simulado -->
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-lavender-400 to-fuchsia-400 flex items-center justify-center text-white font-bold shrink-0">
+                                    S
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800">feat: nueva interfaz accesible</p>
+                                    <p class="text-xs text-slate-500">Pull Request #42 abierto por <span class="text-lavender-600 font-medium">@sofia-dev</span></p>
+                                </div>
+                            </div>
+
+                            <div class="bg-lavender-50/80 rounded-2xl p-4 font-mono text-xs space-y-2 border border-lavender-100">
+                                <div class="flex items-center gap-2 text-emerald-700">
+                                    <span class="font-bold">+</span>
+                                    <span>&lt;button class="bg-lavender-500"&gt;</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-emerald-700">
+                                    <span class="font-bold">+</span>
+                                    <span>  ¡Hola comunidad tech!</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-emerald-700">
+                                    <span class="font-bold">+</span>
+                                    <span>&lt;/button&gt;</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-2">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                                    Aprobado por @elena-lead
+                                </span>
+                                <span class="text-xs font-semibold text-white bg-lavender-500 px-3.5 py-1.5 rounded-xl">
+                                    Merged ✨
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección: Git vs GitHub -->
+    <section id="git-vs-github" class="py-16 bg-white/70 border-y border-lavender-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-wider text-lavender-600">El primer paso</span>
+                <h2 class="text-3xl font-bold text-lavender-900 mt-2 mb-4">¿Cuál es la diferencia entre Git y GitHub?</h2>
+                <p class="text-slate-600">Es muy común confundirlos al empezar, pero trabajan juntos como un gran equipo.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Tarjeta Git -->
+                <div class="bg-white p-8 rounded-3xl border border-lavender-200/80 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 rounded-2xl bg-lavender-100 text-lavender-600 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-lavender-900 mb-2">Git (En tu computadora)</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        Es el <strong>sistema de control de versiones</strong> que instalas localmente. Funciona como una máquina del tiempo que registra cada cambio que haces en tus archivos de código, permitiéndote volver atrás si algo falla.
+                    </p>
+                    <div class="inline-block bg-lavender-50 text-lavender-700 text-xs font-medium px-3 py-1.5 rounded-xl border border-lavender-200/60">
+                        Analogía: Tu cuaderno de notas con historial de borradores.
+                    </div>
+                </div>
+
+                <!-- Tarjeta GitHub -->
+                <div class="bg-gradient-to-br from-lavender-100/70 to-white p-8 rounded-3xl border border-lavender-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 rounded-2xl bg-lavender-500 text-white flex items-center justify-center mb-5 shadow-md shadow-lavender-300/60">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-lavender-900 mb-2">GitHub (En la nube)</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        Es la <strong>plataforma web y red social para desarrolladoras</strong> donde guardas tus proyectos de Git. Te permite respaldar tu código, mostrar tu portafolio profesional y colaborar en equipo sin pisar el trabajo de las demás.
+                    </p>
+                    <div class="inline-block bg-white text-lavender-700 text-xs font-medium px-3 py-1.5 rounded-xl border border-lavender-200">
+                        Analogía: Una biblioteca colaborativa en línea donde compartes tu cuaderno.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección: Funciones Básicas de GitHub -->
+    <section id="conceptos" class="py-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-xs font-bold uppercase tracking-wider text-lavender-600">Vocabulario esencial</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-lavender-900 mt-2 mb-4">Las 6 funciones básicas que usarás a diario</h2>
+                <p class="text-slate-600">Conocer estos pilares te dará la seguridad necesaria para integrarte a cualquier proyecto de software.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 1. Repositorio -->
+                <article class="bg-white rounded-3xl p-7 border border-lavender-100 shadow-sm hover:shadow-lg hover:shadow-lavender-200/50 transition-all duration-300 flex flex-col">
+                    <div class="w-12 h-12 rounded-2xl bg-lavender-100 text-lavender-600 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-lavender-900 mb-2">1. Repositorio (Repo)</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-4 flex-grow">
+                        Es la carpeta principal de tu proyecto en GitHub. Contiene todos tus archivos de código, imágenes, documentación (<code class="text-lavender-700 bg-lavender-50 px-1.5 py-0.5 rounded">README.md</code>) y el historial completo de cambios. Puede ser público o privado.
+                    </p>
+                    <div class="pt-4 border-t border-lavender-100 text-xs text-lavender-700 font-medium">
+                        💡 Tip: Agrega siempre un buen README explicando qué hace tu proyecto.
+                    </div>
+                </article>
+
+                <!-- 2. Commit -->
+                <article class="bg-white rounded-3xl p-7 border border-lavender-100 shadow-sm hover:shadow-lg hover:shadow-lavender-200/50 transition-all duration-300 flex flex-col">
+                    <div class="w-12 h-12 rounded-2xl bg-fuchsia-100 text-fuchsia-600 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-lavender-900 mb-2">2. Commit</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-4 flex-grow">
+                        Es un "punto de guardado" o fotografía de tus archivos en un momento exacto. Cada commit lleva un mensaje descriptivo corto que explica qué cambiaste y por qué lo hiciste.
+                    </p>
+                    <div class="pt-4 border-t border-lavender-100 text-xs text-lavender-700 font-medium">
+                        💡 Tip: Haz commits pequeños y claros, como "Agrega validación al formulario".
+                    </div>
+                </article>
+
+                <!-- 3. Branch -->
+                <article class="bg-white rounded-3xl p-7 border border-lavender-100 shadow-sm hover:shadow-lg hover:shadow-lavender-200/50 transition-all duration-300 flex flex-col">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-lavender-900 mb-2">3. Branch (Rama)</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-4 flex-grow">
+                        Es una línea de trabajo paralela. Te permite crear nuevas funciones o corregir errores sin afectar la rama principal (<code class="text-lavender-700 bg-lavender-50 px-1.5 py-0.5 rounded">main</code>) que ya está funcionando bien.
+                    </p>
+                    <div class="pt-4 border-t border-lavender-100 text-xs text-lavender-700 font-medium">
+                        💡 Tip: Nombra tus ramas según su propósito, ej. <code class="font-mono">feature/login</code>.
+                    </div>
+                </article>
+
+                <!-- 4. Pull Request -->
+                <article class="bg-white rounded-3xl p-7 border border-lavender-100 shadow-sm hover:shadow-lg hover:shadow-lavender-200/50 transition-all duration-300 flex flex-col">
+                    <div class="w-12 h-12 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-lavender-900 mb-2">4. Pull Request (PR)</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-4 flex-grow">
+                        Es el corazón de la colaboración en GitHub. Es una petición formal para que tus compañeras revisen los cambios de tu rama, dejen comentarios constructivos y los integren al proyecto principal.
+                    </p>
+                    <div class="pt-4 border-t border-lavender-100 text-xs text-lavender-700 font-medium">
+                        💡 Tip: El Code Review es una gran oportunidad para aprender y compartir ideas.
+                    </div>
+                </article>
+
+                <!-- 5. Merge -->
+                <article class="bg-white rounded-3xl p-7 border border-lavender-100 shadow-sm hover:shadow-lg hover:shadow-lavender-200/50 transition-all duration-300 flex flex-col">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-lavender-900 mb-2">5. Merge (Fusión)</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-4 flex-grow">
+                        Una vez que tu Pull Request ha sido revisado y aprobado, hacer <strong>Merge</strong> une definitivamente tu código a la rama principal (<code class="text-lavender-700 bg-lavender-50 px-1.5 py-0.5 rounded">main</code>). ¡Tu trabajo ya es parte oficial del producto!
+                    </p>
+                    <div class="pt-4 border-t border-lavender-100 text-xs text-lavender-700 font-medium">
+                        💡 Tip: Después del merge, puedes borrar la rama temporal para mantener orden.
+                    </div>
+                </article>
+
+                <!-- 6. Issues y Fork -->
+                <article class="bg-white rounded-3xl p-7 border border-lavender-100 shadow-sm hover:shadow-lg hover:shadow-lavender-200/50 transition-all duration-300 flex flex-col">
+                    <div class="w-12 h-12 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center mb-5">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-lavender-900 mb-2">6. Issues y Forks</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-4 flex-grow">
+                        Los <strong>Issues</strong> son tarjetas para reportar bugs, proponer ideas o asignar tareas. Un <strong>Fork</strong> es una copia propia de un repositorio ajeno para experimentar o contribuir a proyectos de código abierto (Open Source).
+                    </p>
+                    <div class="pt-4 border-t border-lavender-100 text-xs text-lavender-700 font-medium">
+                        💡 Tip: Busca etiquetas <code class="font-mono">good first issue</code> para tu primer aporte Open Source.
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección: Simulador Interactivo de Flujo de Trabajo -->
+    <section id="flujo" class="py-20 bg-gradient-to-b from-lavender-100/60 to-lavender-50 border-y border-lavender-200/60">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs font-bold uppercase tracking-wider text-lavender-600">Aprende practicando</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-lavender-900 mt-2 mb-4">Simulador de Flujo en GitHub</h2>
+                <p class="text-slate-600">Haz clic en cada paso para ver cómo evoluciona el historial de ramas en un proyecto real.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-lavender-200/50 border border-lavender-200/70">
+                <!-- Botones de pasos -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8" role="tablist">
+                    <button onclick="setWorkflowStep(1)" id="step-btn-1" class="workflow-btn p-3.5 rounded-2xl text-left transition-all border-2 border-lavender-500 bg-lavender-50 text-lavender-900 shadow-sm">
+                        <span class="block text-xs font-bold text-lavender-600 uppercase">Paso 1</span>
+                        <span class="font-semibold text-sm">Crear Rama</span>
+                    </button>
+                    <button onclick="setWorkflowStep(2)" id="step-btn-2" class="workflow-btn p-3.5 rounded-2xl text-left transition-all border-2 border-transparent bg-slate-50 hover:bg-lavender-50 text-slate-600">
+                        <span class="block text-xs font-bold text-slate-400 uppercase">Paso 2</span>
+                        <span class="font-semibold text-sm">Hacer Commits</span>
+                    </button>
+                    <button onclick="setWorkflowStep(3)" id="step-btn-3" class="workflow-btn p-3.5 rounded-2xl text-left transition-all border-2 border-transparent bg-slate-50 hover:bg-lavender-50 text-slate-600">
+                        <span class="block text-xs font-bold text-slate-400 uppercase">Paso 3</span>
+                        <span class="font-semibold text-sm">Pull Request</span>
+                    </button>
+                    <button onclick="setWorkflowStep(4)" id="step-btn-4" class="workflow-btn p-3.5 rounded-2xl text-left transition-all border-2 border-transparent bg-slate-50 hover:bg-lavender-50 text-slate-600">
+                        <span class="block text-xs font-bold text-slate-400 uppercase">Paso 4</span>
+                        <span class="font-semibold text-sm">Merge a Main</span>
+                    </button>
+                </div>
+
+                <!-- Visualización SVG del árbol de ramas -->
+                <div class="bg-lavender-50/70 rounded-2xl p-6 border border-lavender-100 mb-6 overflow-x-auto">
+                    <svg id="git-graph" viewBox="0 0 640 180" class="w-full min-w-[480px] h-auto">
+                        <!-- Etiquetas de ramas -->
+                        <text x="16" y="55" fill="#51238C" font-size="13" font-weight="700" font-family="Fira Code, monospace">main</text>
+                        <text id="feature-label" x="16" y="135" fill="#9B5DE5" font-size="13" font-weight="700" font-family="Fira Code, monospace" class="transition-opacity duration-500">feature/ui</text>
+
+                        <!-- Línea principal (main) -->
+                        <line x1="110" y1="50" x2="580" y2="50" stroke="#D1B3FF" stroke-width="5" stroke-linecap="round" />
+                        
+                        <!-- Curva de creación de rama (Paso 1+) -->
+                        <path id="branch-create-path" d="M 190 50 C 230 50, 230 130, 270 130" fill="none" stroke="#9B5DE5" stroke-width="4" stroke-linecap="round" class="transition-all duration-500" />
+                        
+                        <!-- Línea de commits en feature (Paso 2+) -->
+                        <line id="feature-line" x1="270" y1="130" x2="430" y2="130" stroke="#9B5DE5" stroke-width="4" stroke-linecap="round" class="opacity-0 transition-opacity duration-500" />
+                        
+                        <!-- Curva de Merge hacia main (Paso 4) -->
+                        <path id="merge-path" d="M 430 130 C 480 130, 480 50, 530 50" fill="none" stroke="#10B981" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round" class="opacity-0 transition-all duration-500" />
+
+                        <!-- Commits iniciales en main -->
+                        <circle cx="120" cy="50" r="10" fill="#652CB0" stroke="#FFFFFF" stroke-width="3" />
+                        <circle cx="190" cy="50" r="10" fill="#652CB0" stroke="#FFFFFF" stroke-width="3" />
+
+                        <!-- Nodo inicio de rama (Paso 1) -->
+                        <circle id="node-branch-start" cx="270" cy="130" r="10" fill="#9B5DE5" stroke="#FFFFFF" stroke-width="3" class="transition-all duration-500" />
+                        
+                        <!-- Nodos de commits en feature (Paso 2) -->
+                        <circle id="node-commit-1" cx="350" cy="130" r="10" fill="#C084FC" stroke="#FFFFFF" stroke-width="3" class="opacity-0 transition-opacity duration-500" />
+                        <circle id="node-commit-2" cx="430" cy="130" r="10" fill="#C084FC" stroke="#FFFFFF" stroke-width="3" class="opacity-0 transition-opacity duration-500" />
+
+                        <!-- Insignia PR (Paso 3) -->
+                        <g id="pr-badge" class="opacity-0 transition-opacity duration-500">
+                            <rect x="442" y="75" width="96" height="28" rx="14" fill="#F3EBFF" stroke="#9B5DE5" stroke-width="2" />
+                            <text x="490" y="93" text-anchor="middle" fill="#652CB0" font-size="11" font-weight="700" font-family="Inter, sans-serif">PR En Revisión</text>
+                        </g>
+
+                        <!-- Nodo final de Merge (Paso 4) -->
+                        <circle id="node-merge" cx="530" cy="50" r="12" fill="#10B981" stroke="#FFFFFF" stroke-width="3" class="opacity-0 transition-opacity duration-500" />
+                    </svg>
+                </div>
+
+                <!-- Explicación dinámica del paso actual -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                    <div class="md:col-span-7">
+                        <h3 id="workflow-title" class="text-xl font-bold text-lavender-900 mb-2">1. Creas tu propia rama de trabajo</h3>
+                        <p id="workflow-desc" class="text-slate-600 text-sm leading-relaxed">
+                            En lugar de editar directamente la rama <code class="text-lavender-700 font-mono">main</code>, creas una rama nueva llamada <code class="text-lavender-700 font-mono">feature/ui</code>. Así trabajas con total libertad y seguridad.
+                        </p>
+                    </div>
+                    <div class="md:col-span-5">
+                        <div class="bg-slate-900 text-lavender-200 rounded-2xl p-4 font-mono text-xs shadow-inner">
+                            <div class="flex items-center justify-between text-slate-400 text-[11px] mb-2">
+                                <span>Terminal</span>
+                                <button onclick="copyCurrentWorkflowCmd()" class="text-lavender-300 hover:text-white transition-colors font-sans font-medium">Copiar</button>
+                            </div>
+                            <code id="workflow-cmd" class="block text-lavender-300 break-all">git checkout -b feature/ui</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección: Comandos Esenciales (Cheat Sheet) -->
+    <section id="comandos" class="py-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-xs font-bold uppercase tracking-wider text-lavender-600">Guía rápida</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-lavender-900 mt-2 mb-4">Comandos básicos siempre a la mano</h2>
+                <p class="text-slate-600">Haz clic en cualquier botón de copiar para probar estos comandos en tu terminal.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="commands-container">
+                <!-- Los comandos se renderizan dinámicamente con JS para mantener el código limpio -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección: Consejos para Mujeres Desarrolladoras -->
+    <section class="py-16 bg-gradient-to-r from-lavender-500 to-fuchsia-500 text-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-5">
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-white/20 text-white text-xs font-semibold mb-4">Comunidad y Liderazgo</span>
+                    <h2 class="text-3xl font-bold mb-4 leading-tight">Tu perfil de GitHub es tu carta de presentación técnica</h2>
+                    <p class="text-lavender-100 text-sm sm:text-base leading-relaxed">
+                        Más mujeres contribuyendo en software significa productos más inclusivos, creativos y resilientes. No necesitas saberlo todo para subir tu primer repositorio.
+                    </p>
+                </div>
+                <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-5 border border-white/20">
+                        <h3 class="font-bold text-lg mb-1.5">✨ Personaliza tu Perfil</h3>
+                        <p class="text-xs sm:text-sm text-lavender-50">Crea un repositorio con tu mismo nombre de usuario para mostrar una bienvenida especial en tu perfil.</p>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-5 border border-white/20">
+                        <h3 class="font-bold text-lg mb-1.5">🤝 Revisiones Empáticas</h3>
+                        <p class="text-xs sm:text-sm text-lavender-50">Al revisar Pull Requests, enfócate en el código, celebra las buenas soluciones y sugiere mejoras con claridad.</p>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-5 border border-white/20">
+                        <h3 class="font-bold text-lg mb-1.5">🚀 Sin Miedo a Equivocarse</h3>
+                        <p class="text-xs sm:text-sm text-lavender-50">Con Git casi todo es reversible. Experimenta en tus ramas y pregunta sin miedo en los Issues.</p>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-5 border border-white/20">
+                        <h3 class="font-bold text-lg mb-1.5">💜 Únete a Comunidades</h3>
+                        <p class="text-xs sm:text-sm text-lavender-50">Participa en eventos como Hacktoberfest o grupos de mujeres en tech para hacer tus primeros aportes Open Source.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección: Mini Quiz Interactivo -->
+    <section id="quiz" class="py-20">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-10">
+                <span class="text-xs font-bold uppercase tracking-wider text-lavender-600">Pon a prueba lo aprendido</span>
+                <h2 class="text-3xl font-bold text-lavender-900 mt-2 mb-3">Mini Quiz de GitHub</h2>
+                <p class="text-slate-600 text-sm sm:text-base">Responde estas 3 preguntas rápidas para validar tus conocimientos.</p>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg shadow-lavender-200/50 border border-lavender-100">
+                <div id="quiz-container" class="space-y-8">
+                    <!-- Preguntas generadas por JS -->
+                </div>
+
+                <!-- Resultado del Quiz -->
+                <div id="quiz-result" class="hidden mt-8 p-6 rounded-2xl bg-lavender-50 border border-lavender-200 text-center">
+                    <p id="quiz-score-text" class="text-lg font-bold text-lavender-900 mb-2"></p>
+                    <p id="quiz-feedback-text" class="text-sm text-slate-600 mb-4"></p>
+                    <button onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-lavender-500 hover:bg-lavender-600 text-white text-sm font-semibold transition-colors">
+                        Intentar de nuevo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pie de página -->
+    <footer class="bg-white border-t border-lavender-200/70 py-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
+            <div>
+                <span class="font-bold text-lavender-900 text-lg">GitHub<span class="text-lavender-500">Her</span></span>
+                <p class="text-xs text-slate-500 mt-1">Hecho con código y morado claro para inspirar a más mujeres desarrolladoras.</p>
+            </div>
+            <div class="text-xs text-lavender-700 font-medium bg-lavender-50 px-4 py-2 rounded-full border border-lavender-200/60">
+                git commit -m "Construyendo el futuro en tech 💜"
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lógica JavaScript Interactiva -->
+    <script>
+        /* =========================================================
+           1. MENÚ MÓVIL
+           ========================================================= */
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        /* =========================================================
+           2. UTILIDAD DE COPIADO Y NOTIFICACIÓN TOAST
+           ========================================================= */
+        let toastTimeout;
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            toastMessage.textContent = message;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        function copyTextToClipboard(text) {
+            try {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = text;
+                tempInput.style.position = 'fixed';
+                tempInput.style.opacity = '0';
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast(`Copiado: ${text}`);
+            } catch (err) {
+                showToast('No se pudo copiar automáticamente.');
+            }
+        }
+
+        /* =========================================================
+           3. SIMULADOR INTERACTIVO DE FLUJO DE TRABAJO
+           ========================================================= */
+        const workflowSteps = {
+            1: {
+                title: '1. Creas tu propia rama de trabajo',
+                desc: 'En lugar de editar directamente la rama main, creas una rama nueva llamada feature/ui. Así trabajas con total libertad y seguridad sin romper el proyecto principal.',
+                cmd: 'git checkout -b feature/ui'
+            },
+            2: {
+                title: '2. Guardas tus avances con Commits',
+                desc: 'A medida que escribes código, vas creando puntos de guardado (commits) con mensajes claros y luego los subes a tu repositorio en GitHub.',
+                cmd: 'git add . && git commit -m "feat: diseño de botones" && git push -u origin feature/ui'
+            },
+            3: {
+                title: '3. Abres un Pull Request (PR)',
+                desc: 'En la web de GitHub abres un Pull Request para mostrar tus cambios al equipo. Tus compañeras pueden revisar el código, hacer preguntas y aprobarlo.',
+                cmd: '# En GitHub: Click en "Compare & pull request" → "Create pull request"'
+            },
+            4: {
+                title: '4. Haces Merge hacia la rama main',
+                desc: '¡Tu PR fue aprobado! Al presionar "Merge pull request", tus cambios se integran oficialmente en la rama principal y quedan listos para producción.',
+                cmd: 'git checkout main && git pull origin main'
+            }
+        };
+
+        let currentStep = 1;
+
+        function setWorkflowStep(step) {
+            currentStep = step;
+            const data = workflowSteps[step];
+
+            // Actualizar textos
+            document.getElementById('workflow-title').textContent = data.title;
+            document.getElementById('workflow-desc').textContent = data.desc;
+            document.getElementById('workflow-cmd').textContent = data.cmd;
+
+            // Actualizar estilos de botones
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById(`step-btn-${i}`);
+                const label = btn.querySelector('span:first-child');
+                if (i === step) {
+                    btn.className = 'workflow-btn p-3.5 rounded-2xl text-left transition-all border-2 border-lavender-500 bg-lavender-50 text-lavender-900 shadow-sm';
+                    label.className = 'block text-xs font-bold text-lavender-600 uppercase';
+                } else {
+                    btn.className = 'workflow-btn p-3.5 rounded-2xl text-left transition-all border-2 border-transparent bg-slate-50 hover:bg-lavender-50 text-slate-600';
+                    label.className = 'block text-xs font-bold text-slate-400 uppercase';
+                }
+            }
+
+            // Actualizar visibilidad de elementos SVG
+            const featureLine = document.getElementById('feature-line');
+            const nodeCommit1 = document.getElementById('node-commit-1');
+            const nodeCommit2 = document.getElementById('node-commit-2');
+            const prBadge = document.getElementById('pr-badge');
+            const mergePath = document.getElementById('merge-path');
+            const nodeMerge = document.getElementById('node-merge');
+
+            // Paso 2 o superior: mostrar commits
+            const showCommits = step >= 2;
+            featureLine.style.opacity = showCommits ? '1' : '0';
+            nodeCommit1.style.opacity = showCommits ? '1' : '0';
+            nodeCommit2.style.opacity = showCommits ? '1' : '0';
+
+            // Paso 3 únicamente: mostrar insignia PR en revisión
+            prBadge.style.opacity = step === 3 ? '1' : '0';
+
+            // Paso 4: mostrar curva y nodo de merge
+            mergePath.style.opacity = step === 4 ? '1' : '0';
+            nodeMerge.style.opacity = step === 4 ? '1' : '0';
+        }
+
+        function copyCurrentWorkflowCmd() {
+            copyTextToClipboard(workflowSteps[currentStep].cmd);
+        }
+
+        /* =========================================================
+           4. RENDERIZADO DE COMANDOS ESENCIALES
+           ========================================================= */
+        const commandsList = [
+            {
+                cmd: 'git clone <url-del-repo>',
+                badge: 'Descargar',
+                desc: 'Copia un repositorio desde GitHub a tu computadora para empezar a trabajar en él.'
+            },
+            {
+                cmd: 'git status',
+                badge: 'Revisar',
+                desc: 'Muestra qué archivos has modificado, cuáles están listos para commit y en qué rama te encuentras.'
+            },
+            {
+                cmd: 'git add .',
+                badge: 'Preparar',
+                desc: 'Prepara todos tus archivos modificados (zona de staging) para incluirlos en tu próximo commit.'
+            },
+            {
+                cmd: 'git commit -m "Tu mensaje"',
+                badge: 'Guardar',
+                desc: 'Guarda una versión de tus cambios en tu historial local junto con una breve descripción.'
+            },
+            {
+                cmd: 'git push origin <rama>',
+                badge: 'Subir',
+                desc: 'Envía tus commits locales hacia tu repositorio remoto en GitHub para compartirlos o respaldarlos.'
+            },
+            {
+                cmd: 'git pull origin main',
+                badge: 'Actualizar',
+                desc: 'Descarga los cambios más recientes que tus compañeras hayan subido a la rama principal.'
+            }
+        ];
+
+        function renderCommands() {
+            const container = document.getElementById('commands-container');
+            container.innerHTML = commandsList.map((item) => `
+                <div class="bg-white rounded-2xl p-5 border border-lavender-100 shadow-sm hover:border-lavender-300 transition-all flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-lavender-100 text-lavender-700 text-xs font-semibold">${item.badge}</span>
+                            <button onclick="copyTextToClipboard('${item.cmd.replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-lavender-600 hover:text-lavender-800 bg-lavender-50 hover:bg-lavender-100 px-3 py-1.5 rounded-xl transition-colors">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                Copiar
+                            </button>
+                        </div>
+                        <div class="bg-slate-900 text-lavender-200 px-4 py-3 rounded-xl font-mono text-xs sm:text-sm overflow-x-auto">
+                            <code>${item.cmd.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed">${item.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        /* =========================================================
+           5. MINI QUIZ INTERACTIVO
+           ========================================================= */
+        const quizQuestions = [
+            {
+                question: '1. ¿Para qué sirve crear una rama (Branch) en GitHub?',
+                options: [
+                    'Para borrar el repositorio anterior',
+                    'Para trabajar en nuevas funciones o arreglos sin afectar la rama principal',
+                    'Para cambiar el nombre de tu perfil'
+                ],
+                correct: 1
+            },
+            {
+                question: '2. ¿Qué función te permite pedirle a tu equipo que revise tu código antes de unirlo a main?',
+                options: [
+                    'Pull Request (PR)',
+                    'git clone',
+                    'README.md'
+                ],
+                correct: 0
+            },
+            {
+                question: '3. ¿Qué comando se usa para subir tus commits locales hacia GitHub?',
+                options: [
+                    'git status',
+                    'git pull',
+                    'git push'
+                ],
+                correct: 2
+            }
+        ];
+
+        let userAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = quizQuestions.map((q, qIdx) => `
+                <div class="pb-6 border-b border-lavender-100 last:border-b-0 last:pb-0">
+                    <p class="font-bold text-lavender-900 mb-3 text-sm sm:text-base">${q.question}</p>
+                    <div class="space-y-2.5">
+                        ${q.options.map((opt, oIdx) => `
+                            <button onclick="selectAnswer(${qIdx}, ${oIdx})" id="q-${qIdx}-opt-${oIdx}" class="w-full text-left px-4 py-3 rounded-xl border border-lavender-200/80 bg-lavender-50/40 hover:bg-lavender-100/70 text-sm text-slate-700 transition-all font-medium">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectAnswer(qIdx, oIdx) {
+            if (userAnswers[qIdx] !== undefined) return; // Evitar cambiar después de responder
+
+            userAnswers[qIdx] = oIdx;
+            const correctIdx = quizQuestions[qIdx].correct;
+
+            quizQuestions[qIdx].options.forEach((_, idx) => {
+                const btn = document.getElementById(`q-${qIdx}-opt-${idx}`);
+                btn.disabled = true;
+
+                if (idx === correctIdx) {
+                    btn.className = 'w-full text-left px-4 py-3 rounded-xl border-2 border-emerald-400 bg-emerald-50 text-emerald-800 text-sm font-semibold transition-all';
+                    btn.innerHTML += ' <span class="float-right">✓</span>';
+                } else if (idx === oIdx && oIdx !== correctIdx) {
+                    btn.className = 'w-full text-left px-4 py-3 rounded-xl border-2 border-rose-300 bg-rose-50 text-rose-800 text-sm font-semibold transition-all';
+                    btn.innerHTML += ' <span class="float-right">✕</span>';
+                } else {
+                    btn.className = 'w-full text-left px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 text-sm transition-all opacity-70';
+                }
+            });
+
+            // Verificar si ya respondió todas las preguntas
+            if (Object.keys(userAnswers).length === quizQuestions.length) {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            let score = 0;
+            quizQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correct) score++;
+            });
+
+            const resultBox = document.getElementById('quiz-result');
+            const scoreText = document.getElementById('quiz-score-text');
+            const feedbackText = document.getElementById('quiz-feedback-text');
+
+            scoreText.textContent = `Obtuviste ${score} de ${quizQuestions.length} respuestas correctas`;
+            
+            if (score === 3) {
+                feedbackText.textContent = '¡Excelente trabajo! Ya dominas los fundamentos clave para colaborar en GitHub con confianza. 💜';
+            } else if (score === 2) {
+                feedbackText.textContent = '¡Muy bien! Vas por excelente camino, repasa los detalles en las tarjetas superiores.';
+            } else {
+                feedbackText.textContent = '¡Buen comienzo! Explora el simulador interactivo arriba y vuelve a intentarlo.';
+            }
+
+            resultBox.classList.remove('hidden');
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            document.getElementById('quiz-result').classList.add('hidden');
+            renderQuiz();
+        }
+
+        /* =========================================================
+           INICIALIZACIÓN AL CARGAR LA PÁGINA
+           ========================================================= */
+        window.onload = function () {
+            renderCommands();
+            renderQuiz();
+            setWorkflowStep(1);
+        };
+    </script>
+</body>
+</html>
